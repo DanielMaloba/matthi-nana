@@ -1135,7 +1135,7 @@ function mediaBase(){
 function mediaURL(id){ return MEDIA[id] ? mediaBase()+MEDIA[id] : ""; }
 function hasArt(){ return !!(typeof window !== "undefined" && window.storage && typeof window.storage.get === "function"); }
 const LS = (()=>{ try{ const k="__t"; localStorage.setItem(k,"1"); localStorage.removeItem(k); return localStorage; }catch(e){ return null; } })();
-/* ---------- the proposal shoot, by Media Beyond Vision ---------- */
+/* ---------- the proposal shoot ---------- */
 const SHOOT = {};
 const MEDIA = {"h1": "h1.jpg", "h2": "h2.jpg", "h3": "h3.jpg", "h4": "h4.jpg", "pbride": "pbride.jpg", "pgroom": "pgroom.jpg", "s_857A2147": "s_857A2147.jpg", "s_857A2148": "s_857A2148.jpg", "s_857A2152": "s_857A2152.jpg", "s_857A2158": "s_857A2158.jpg", "s_857A2166": "s_857A2166.jpg", "s_857A2174": "s_857A2174.jpg", "s_857A2183": "s_857A2183.jpg", "s_857A2184": "s_857A2184.jpg", "s_857A2235": "s_857A2235.jpg", "s_857A2239": "s_857A2239.jpg", "s_857A2242": "s_857A2242.jpg", "s_857A2246": "s_857A2246.jpg", "s_DSC02026": "s_DSC02026.jpg", "s_DSC02044": "s_DSC02044.jpg", "s_DSC02053": "s_DSC02053.jpg", "s_DSC02083": "s_DSC02083.jpg", "s_DSC02104": "s_DSC02104.jpg", "s_DSC02107": "s_DSC02107.jpg", "s_DSC02113": "s_DSC02113.jpg", "s_DSC02114": "s_DSC02114.jpg", "s_DSC02117": "s_DSC02117.jpg", "s_DSC02128": "s_DSC02128.jpg", "s_DSC02141": "s_DSC02141.jpg", "seed1": "seed1.jpg", "seed2": "seed2.jpg", "story": "story.jpg", "venue": "venue.jpg", "pbestman": "pbestman.jpg", "invite": "invite.jpg", "p_andrea": "p_andrea.jpg", "p_benedicte": "p_benedicte.jpg", "p_eleanor": "p_eleanor.jpg", "p_ephraim": "p_ephraim.jpg", "p_jenny": "p_jenny.jpg", "p_kenayah": "p_kenayah.jpg", "p_kevin": "p_kevin.jpg"};
 const SHOOT_LIST = [{"id": "s_857A2147", "fr": "Devant le cœur de roses", "en": "Before the heart of roses"}, {"id": "s_857A2148", "fr": "Devant le cœur de roses", "en": "Before the heart of roses"}, {"id": "s_857A2152", "fr": "Les fleurs", "en": "The flowers"}, {"id": "s_857A2158", "fr": "Assise, les roses dans les bras", "en": "Seated, roses in her arms"}, {"id": "s_857A2166", "fr": "Le rire qui a tout dit", "en": "The laugh that said everything"}, {"id": "s_857A2174", "fr": "Un instant à eux", "en": "A moment of their own"}, {"id": "s_857A2183", "fr": "Le baiser", "en": "The kiss"}, {"id": "s_857A2184", "fr": "Le baiser", "en": "The kiss"}, {"id": "s_857A2235", "fr": "Le champagne", "en": "Champagne"}, {"id": "s_857A2239", "fr": "Front contre front", "en": "Forehead to forehead"}, {"id": "s_857A2242", "fr": "Elle, lui, et rien d'autre", "en": "Her, him, and nothing else"}, {"id": "s_857A2246", "fr": "Les yeux dans les yeux", "en": "Eye to eye"}, {"id": "s_DSC02026", "fr": "L'escalier, avant tout", "en": "The staircase, before everything"}, {"id": "s_DSC02044", "fr": "Les yeux bandés", "en": "Blindfolded"}, {"id": "s_DSC02053", "fr": "Le oui", "en": "The yes"}, {"id": "s_DSC02083", "fr": "Un genou à terre", "en": "Down on one knee"}, {"id": "s_DSC02104", "fr": "L'étreinte", "en": "The embrace"}, {"id": "s_DSC02107", "fr": "« Will you marry me »", "en": "« Will you marry me »"}, {"id": "s_DSC02113", "fr": "La demande", "en": "The proposal"}, {"id": "s_DSC02114", "fr": "La bague", "en": "The ring"}, {"id": "s_DSC02117", "fr": "Fiancés", "en": "Engaged"}, {"id": "s_DSC02128", "fr": "Main dans la main", "en": "Hand in hand"}, {"id": "s_DSC02141", "fr": "Portée", "en": "Carried"}];
@@ -1788,6 +1788,31 @@ function upgradeContent(){
   S.travel  = fixText((S.travel||[]).filter(c=> !(c.id==="t3" && /bloc de chambres|block of rooms/i.test(JSON.stringify(c.p||{})))));
   S.faq     = fixText(S.faq||[]);
   S.vendors = (S.vendors||[]).filter(v=> !(v.id==="v6" && !v.name && !Number(v.cost) && !Number(v.paid)));
+
+  // --- withdrawn from the programme: the 09:30 civil ceremony (e3) ---
+  // Applied on every load so it holds whether the programme came from this file or from a
+  // stored copy in the database. A civil ceremony re-added later from the desk gets a fresh
+  // id, so it is never caught by this.
+  S.events = (S.events||[]).filter(e=> e && e.id!=="e3");
+  (S.guests||[]).forEach(h=>{
+    if(Array.isArray(h.events)) h.events = h.events.filter(id=> id!=="e3");
+  });
+
+  // --- the photographer credit is no longer shown ---
+  // Only the old credit is cleared; any other name typed into the desk is left alone.
+  const cr = S.config && S.config.credit;
+  if(cr && /media\s*beyond\s*vision/i.test(String(cr.name||"")+" "+String(cr.url||"")))
+    S.config.credit = {name:"", url:""};
+
+  // --- the honeymoon is five days in South Africa ---
+  // Only replaces the superseded sentence; a blurb rewritten in the desk is left alone.
+  const hm = S.config && S.config.honeymoon;
+  if(hm && hm.blurb){
+    hm.blurb.fr = String(hm.blurb.fr||"").replace(/Deux semaines[^.]*Zanzibar\./,
+      "Cinq jours \u00e0 explorer les endroits les plus exotiques d'Afrique du Sud. Du Cap-Occidental au Cap-Oriental, au Cap-Nord, au Limpopo, et retour.");
+    hm.blurb.en = String(hm.blurb.en||"").replace(/Two weeks[^.]*Zanzibar\./,
+      "5 days of exploring the most exotic places in South Africa. From the Western Cape, to the Eastern Cape, Northern Cape, Limpopo and back.");
+  }
 }
 function healTableSize(){
   // the first round of healed tables used smaller circles; this only enlarges them, never touches
@@ -4158,7 +4183,7 @@ function cPhotos(){
       '<span id="phBaseMsg" class="mini" style="margin-left:10px"></span></div>'+
     '<div class="cform"><h3 style="margin-bottom:6px">'+A("Crédit photographe","Photographer credit")+"</h3>"+
       '<div class="row3"><div><label>'+A("Nom","Name")+'</label><input id="phCredN" value="'+
-        esc((S.config.credit||{}).name||"")+'" placeholder="Media Beyond Vision"></div>'+
+        esc((S.config.credit||{}).name||"")+'" placeholder="Nom du photographe"></div>'+
       '<div><label>'+A("Site web","Website")+'</label><input id="phCredU" value="'+
         esc((S.config.credit||{}).url||"")+'" placeholder="https://..."></div>'+
       '<div style="align-self:end"><button class="btn sm" id="phCredSave"><span>'+A("Enregistrer","Save")+"</span></button></div></div></div>"+
